@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Guberac Servis</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f9fb, #e3f2fd); min-height: 100vh; }
+
+    .wrapper { max-width: 1400px; margin: 0 auto; padding: 2rem 1rem 3rem 1rem; }
+
+    .header {
+      background: linear-gradient(90deg, #004aad, #0066cc);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      border-radius: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 2rem;
+    }
+    .header h1 { font-size: 1.6rem; }
+    .header small { display: block; font-size: 0.9rem; opacity: 0.9; }
+
+    .btn {
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+      font-size: 0.95rem;
+    }
+    .btn-primary { background: #004aad; color: #fff; }
+    .btn-danger  { background: #dc3545; color: #fff; }
+    .btn-warning { background: #ffc107; color: #333; }
+    .btn-success { background: #28a745; color: #fff; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+    .login-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 2rem;
+      max-width: 450px;
+      margin: 4rem auto;
+      text-align: center;
+    }
+
+    .dashboard-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: left;
+    }
+
+    .login-card h2 { margin-bottom: 1.5rem; color: #004aad; }
+    .form-group { text-align: left; margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; color: #555; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid #d0d7e2;
+      font-size: 0.95rem;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #004aad;
+      box-shadow: 0 0 0 3px rgba(0,74,173,0.12);
+    }
+    .login-error { color: #dc3545; margin-top: 0.7rem; font-size: 0.85rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 1.4rem;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+    .stat-card h3 { font-size: 1.8rem; margin-bottom: 0.3rem; color: #004aad; }
+    .stat-card p { font-size: 0.9rem; color: #555; }
+
+    /* 3-kolonski grid za ticket kartice */
+    .tickets-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .ticket-card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 1.2rem 1.4rem;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+      border-left: 5px solid #004aad;
+    }
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .ticket-header h3 { font-size: 1.05rem; }
+    .ticket-header small { font-size: 0.85rem; color: #555; }
+
+    .status-badge {
+      padding: 0.25rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .status-otvoren { background: #fff3cd; color: #856404; }
+    .status-tijeku  { background: #d1ecf1; color: #0c5460; }
+    .status-zavrsen { background: #d4edda; color: #155724; }
+
+    .ticket-meta { font-size: 0.85rem; color: #666; margin-bottom: 0.4rem; }
+    .ticket-opis { font-size: 0.95rem; margin-bottom: 0.6rem; }
+
+    .ticket-actions { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .top-bar span { font-size: 0.9rem; color: #555; }
+
+    @media (max-width: 768px) {
+      .header { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+      .login-card, .dashboard-card { margin: 2rem auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="header">
+      <div>
+        <h1>🛠️ Guberac Servis – Admin Panel</h1>
+        <small>Upravljanje ticketima za servis plinskih bojlera</small>
+      </div>
+      <div>
+        <button id="logoutBtn" class="btn btn-danger" style="display:none;">🚪 Odjava</button>
+      </div>
+    </header>
+
+    <!-- LOGIN SEKCIJA -->
+    <section id="loginSection" class="login-card">
+      <h2>Prijava u admin panel</h2>
+      <div class="form-group">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" placeholder="npr. servis@guberac.hr">
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Lozinka</label>
+        <input type="password" id="loginPassword" placeholder="Unesite lozinku">
+      </div>
+      <button id="loginBtn" class="btn btn-primary" style="margin-top:1rem;">Prijava</button>
+      <div id="loginError" class="login-error"></div>
+    </section>
+
+    <!-- DASHBOARD SEKCIJA -->
+    <section id="dashboardSection" style="display:none;">
+      <div class="top-bar">
+        <span id="currentUserInfo"></span>
+        <span id="roleInfo"></span>
+      </div>
+
+      <!-- Filter statusa + search bar -->
+      <div class="dashboard-card" style="margin-bottom:1.5rem; display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between;">
+        <div>
+          <label for="statusFilter" style="font-size:0.85rem; color:#555;">Filtriraj po statusu:</label>
+          <select id="statusFilter" style="margin-left:0.5rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid #d0d7e2; font-size:0.9rem;">
+            <option value="svi">Svi</option>
+            <option value="Otvoren">Otvoreni</option>
+            <option value="U tijeku">U tijeku</option>
+            <option value="Završen">Završeni</option>
+          </select>
+        </div>
+        <div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Pretraži po imenu, telefonu ili adresi..."
+            style="padding:0.5rem 0.8rem; border-radius:10px; border:1px solid #d0d7e2; min-width:260px; font-size:0.9rem;"
+          >
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3 id="totalTickets">0</h3>
+          <p>Ukupno tiketa</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="openTickets">0</h3>
+          <p>Otvoreni</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="inProgressTickets">0</h3>
+          <p>U tijeku</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="closedTickets">0</h3>
+          <p>Završeni</p>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h2 style="margin-bottom:1rem; color:#004aad; text-align:left;">Aktivni ticketi</h2>
+        <div id="ticketsList" class="tickets-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase CDN (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase config – isti kao na index.html
+    const firebaseConfig = {
+      apiKey: "AIzaSyAu-d1PpRYd_GcdGV0fwf2XZkSa12ZRCng",
+      authDomain: "guberac-servis.firebaseapp.com",
+      projectId: "guberac-servis",
+      storageBucket: "guberac-servis.firebasestorage.app",
+      messagingSenderId: "955407798604",
+      appId: "1:955407798604:web:74034a6860b3b236c7bfe9",
+      measurementId: "G-7PSK3KGT72"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    const loginSection = document.getElementById('loginSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginError = document.getElementById('loginError');
+    const currentUserInfo = document.getElementById('currentUserInfo');
+    const roleInfo = document.getElementById('roleInfo');
+
+    const totalTicketsEl = document.getElementById('totalTickets');
+    const openTicketsEl = document.getElementById('openTickets');
+    const inProgressTicketsEl = document.getElementById('inProgressTickets');
+    const closedTicketsEl = document.getElementById('closedTickets');
+    const ticketsList = document.getElementById('ticketsList');
+
+    const statusFilter = document.getElementById('statusFilter');
+    const searchInput = document.getElementById('searchInput');
+
+    let allTickets = [];
+
+    // Login
+    loginBtn.addEventListener('click', async () => {
+      loginError.textContent = '';
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value.trim();
+
+      if (!email || !password) {
+        loginError.textContent = 'Unesite email i lozinku.';
+        return;
+      }
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+      } catch (error) {
+        loginError.textContent = 'Prijava nije uspjela: ' + error.message;
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', async () => {
+      await auth.signOut();
+    });
+
+    // Praćenje stanja prijave
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        loginSection.style.display = 'none';
+        dashboardSection.style.display = 'block';
+        logoutBtn.style.display = 'inline-block';
+        currentUserInfo.textContent = 'Prijavljen kao: ' + user.email;
+
+        // ULOGE (za sada samo prikaz, kasnije ćemo dodati kolekciju users)
+        roleInfo.textContent = 'Uloga: admin (demo)';
+
+        loadTickets();
+      } else {
+        loginSection.style.display = 'block';
+        dashboardSection.style.display = 'none';
+        logoutBtn.style.display = 'none';
+        currentUserInfo.textContent = '';
+        roleInfo.textContent = '';
+        ticketsList.innerHTML = '';
+        totalTicketsEl.textContent = '0';
+        openTicketsEl.textContent = '0';
+        inProgressTicketsEl.textContent = '0';
+        closedTicketsEl.textContent = '0';
+      }
+    });
+
+    // Učitavanje tiketa iz Firestorea
+    async function loadTickets() {
+      ticketsList.innerHTML = 'Učitavanje tiketa...';
+      try {
+        const snapshot = await db.collection('tickets').orderBy('datum', 'desc').get();
+        allTickets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+        // Ažuriraj statistiku
+        totalTicketsEl.textContent = allTickets.length;
+        openTicketsEl.textContent = allTickets.filter(t => t.status === 'Otvoren').length;
+        inProgressTicketsEl.textContent = allTickets.filter(t => t.status === 'U tijeku').length;
+        closedTicketsEl.textContent = allTickets.filter(t => t.status === 'Završen').length;
+
+        renderTickets();
+      } catch (error) {
+        ticketsList.innerHTML = 'Greška pri učitavanju tiketa: ' + error.message;
+      }
+    }
+
+    // Render s filtriranjem i pretragom
+    function renderTickets() {
+      if (!allTickets.length) {
+        ticketsList.innerHTML = '<p>Nema tiketa.</p>';
+        return;
+      }
+
+      const statusValue = statusFilter ? statusFilter.value : 'svi';
+      const searchValue = (searchInput ? searchInput.value : '').toLowerCase().trim();
+
+      let filtered = allTickets.slice();
+
+      // Filtriranje po statusu
+      if (statusValue !== 'svi') {
+        filtered = filtered.filter(t => (t.status || 'Otvoren') === statusValue);
+      }
+
+      // Pretraga po imenu, telefonu i adresi
+      if (searchValue) {
+        filtered = filtered.filter(t => {
+          const ime = (t.ime || '').toLowerCase();
+          const tel = (t.tel || '').toLowerCase();
+          const adresa = (t.adresa || '').toLowerCase();
+          return (
+            ime.includes(searchValue) ||
+            tel.includes(searchValue) ||
+            adresa.includes(searchValue)
+          );
+        });
+      }
+
+      if (!filtered.length) {
+        ticketsList.innerHTML = '<p>Nema tiketa za zadane filtere/pretragu.</p>';
+        return;
+      }
+
+      ticketsList.innerHTML = '';
+      filtered.forEach(t => {
+        const statusClass =
+          t.status === 'Otvoren' ? 'status-otvoren' :
+          t.status === 'U tijeku' ? 'status-tijeku' : 'status-zavrsen';
+
+        const actions = [];
+
+        // Gumb "Otvoren" – prikaži samo ako nije već Otvoren
+        if (t.status !== 'Otvoren') {
+          actions.push(
+            `<button class="btn btn-primary" data-id="${t.id}" data-status="Otvoren">📂 Otvori</button>`
+          );
+        }
+
+        // Gumb "U tijeku" – prikaži samo ako nije već U tijeku
+        if (t.status !== 'U tijeku') {
+          actions.push(
+            `<button class="btn btn-warning" data-id="${t.id}" data-status="U tijeku">⏳ U tijeku</button>`
+          );
+        }
+
+        // Gumb "Završi" – prikaži samo ako nije već Završen
+        if (t.status !== 'Završen') {
+          actions.push(
+            `<button class="btn btn-success" data-id="${t.id}" data-status="Završen">✅ Završi</button>`
+          );
+        }
+
+        // Brisanje – uvijek
+        actions.push(
+          `<button class="btn btn-danger" data-id="${t.id}" data-delete="1">🗑️ Obriši</button>`
+        );
+
+        const card = document.createElement('div');
+        card.className = 'ticket-card';
+        card.innerHTML = `
+          <div class="ticket-header">
+            <h3>${t.ime || ''} <small>${t.tel ? '(' + t.tel + ')' : ''}</small></h3>
+            <span class="status-badge ${statusClass}">${t.status || 'Otvoren'}</span>
+          </div>
+          <div class="ticket-meta">
+            Usluga: <strong>${t.usluga || ''}</strong><br>
+            Marka: <strong>${t.marka || ''}</strong><br>
+            Adresa: <strong>${t.adresa || ''}</strong>
+          </div>
+          <div class="ticket-opis">
+            ${t.opis || ''}
+          </div>
+          <div class="ticket-meta">
+            Zaprimljeno: ${t.datum || ''}
+          </div>
+          <div class="ticket-actions">
+            ${actions.join(' ')}
+          </div>
+        `;
+        ticketsList.appendChild(card);
+      });
+
+      // Event listeneri za gumbe nakon rendera
+      ticketsList.querySelectorAll('button').forEach(btn => {
+        const id = btn.getAttribute('data-id');
+        const newStatus = btn.getAttribute('data-status');
+        const isDelete = btn.getAttribute('data-delete');
+
+        if (isDelete) {
+          btn.addEventListener('click', () => deleteTicket(id));
+        } else if (newStatus) {
+          btn.addEventListener('click', () => updateTicketStatus(id, newStatus));
+        }
+      });
+    }
+
+    // Filtri i pretraga – eventi
+    if (statusFilter) {
+      statusFilter.addEventListener('change', renderTickets);
+    }
+    if (searchInput) {
+      searchInput.addEventListener('input', renderTickets);
+    }
+
+    async function updateTicketStatus(id, status) {
+      try {
+        await db.collection('tickets').doc(id).update({ status });
+        await loadTickets();
+      } catch (error) {
+        alert('Greška pri promjeni statusa: ' + error.message);
+      }
+    }
+
+    async function deleteTicket(id) {
+      if (!confirm('Sigurno obrisati ticket?')) return;
+      try {
+        await db.collection('tickets').doc(id).delete();
+        await loadTickets();
+      } catch (error) {
+        alert('Greška pri brisanju: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>
