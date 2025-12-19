@@ -20,9 +20,11 @@ body {
   background: linear-gradient(90deg, #004aad, #0066cc);
   color: white;
   box-shadow: 0 4px 20px rgba(0, 74, 173, 0.3);
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 100;
+  left: 0;
+  right: 0;
+  z-index: 1000;
 }
 
 .logo {
@@ -63,6 +65,7 @@ body {
   color: white;
   position: relative;
   overflow: hidden;
+  margin-top: 70px; 
 }
 
 .hero::before {
@@ -439,7 +442,7 @@ footer {
   }
 }
 
-/* RESPONSIVE */
+/* RESPONZIVNOST */
 @media (max-width: 768px) {
   .nav-menu {
     display: none;
